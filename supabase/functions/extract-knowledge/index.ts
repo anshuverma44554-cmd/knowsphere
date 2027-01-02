@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const MAX_REQUEST_BYTES = 1024;
 const MAX_UPSTREAM_BYTES = 32_768;
+const MAX_ERROR_BODY_BYTES = 4_096;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 const TRANSIENT_RETRY_MAX = 1;
 const TRANSIENT_RETRY_DELAY_MS = 1_500;
@@ -221,55 +222,77 @@ interface ValidatedExtraction {
   };
 }
 
+type ValidationResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: string };
+
 function validateStringArray(
   value: unknown,
+  prefix: 'insights' | 'concepts',
   minItems: number,
   maxItems: number,
   minLen: number,
   maxLen: number
-): string[] | null {
-  if (!Array.isArray(value)) return null;
-  if (value.length < minItems || value.length > maxItems) return null;
+): ValidationResult<string[]> {
+  if (!Array.isArray(value)) return { ok: false, reason: `${prefix}_not_array` };
+  if (value.length < minItems || value.length > maxItems) {
+    return { ok: false, reason: `${prefix}_count` };
+  }
 
   const normalized: string[] = [];
   for (const item of value) {
-    if (typeof item !== 'string') return null;
+    if (typeof item !== 'string') {
+      return { ok: false, reason: `${prefix}_item_type` };
+    }
     const trimmed = item.trim();
-    if (trimmed.length < minLen || trimmed.length > maxLen) return null;
+    if (trimmed.length < minLen || trimmed.length > maxLen) {
+      return { ok: false, reason: `${prefix}_item_len` };
+    }
     normalized.push(trimmed);
   }
-  return normalized;
+  return { ok: true, value: normalized };
 }
 
 /**
  * Strictly validates model output — rejects malformed arrays, invalid element
  * types/lengths, unexpected keys, out-of-range scores, and level/score mismatches
  * instead of silently dropping or clamping invalid data.
+ * Returns a static reason code on failure (never model text or user content).
  */
-function validateExtractionPayload(raw: unknown): ValidatedExtraction | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+function validateExtractionPayload(
+  raw: unknown
+): ValidationResult<ValidatedExtraction> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, reason: 'root_not_object' };
+  }
   const obj = raw as Record<string, unknown>;
 
   for (const key of Object.keys(obj)) {
-    if (!ALLOWED_ROOT_KEYS.has(key)) return null;
+    if (!ALLOWED_ROOT_KEYS.has(key)) {
+      return { ok: false, reason: 'unexpected_root_key' };
+    }
   }
 
-  if (typeof obj.structured_summary !== 'string') return null;
+  if (typeof obj.structured_summary !== 'string') {
+    return { ok: false, reason: 'summary_type' };
+  }
   const summary = obj.structured_summary.trim();
-  if (summary.length < 10 || summary.length > 500) return null;
+  if (summary.length < 10 || summary.length > 500) {
+    return { ok: false, reason: 'summary_len' };
+  }
 
-  const insights = validateStringArray(obj.key_insights, 1, 5, 4, 220);
-  if (!insights) return null;
+  const insightsRes = validateStringArray(obj.key_insights, 'insights', 1, 5, 4, 220);
+  if (!insightsRes.ok) return insightsRes;
 
-  const concepts = validateStringArray(obj.important_concepts, 1, 8, 2, 60);
-  if (!concepts) return null;
+  const conceptsRes = validateStringArray(obj.important_concepts, 'concepts', 1, 8, 2, 60);
+  if (!conceptsRes.ok) return conceptsRes;
 
   const category = obj.suggested_category;
   if (
     typeof category !== 'string' ||
     !(ALLOWED_CATEGORIES as readonly string[]).includes(category)
   ) {
-    return null;
+    return { ok: false, reason: 'category_enum' };
   }
 
   if (
@@ -277,11 +300,13 @@ function validateExtractionPayload(raw: unknown): ValidatedExtraction | null {
     typeof obj.confidence_estimate !== 'object' ||
     Array.isArray(obj.confidence_estimate)
   ) {
-    return null;
+    return { ok: false, reason: 'confidence_not_object' };
   }
   const conf = obj.confidence_estimate as Record<string, unknown>;
   for (const key of Object.keys(conf)) {
-    if (!ALLOWED_CONFIDENCE_KEYS.has(key)) return null;
+    if (!ALLOWED_CONFIDENCE_KEYS.has(key)) {
+      return { ok: false, reason: 'unexpected_confidence_key' };
+    }
   }
 
   const level = conf.level;
@@ -289,32 +314,43 @@ function validateExtractionPayload(raw: unknown): ValidatedExtraction | null {
     typeof level !== 'string' ||
     !(ALLOWED_CONFIDENCE as readonly string[]).includes(level)
   ) {
-    return null;
+    return { ok: false, reason: 'confidence_level_enum' };
   }
 
   if (typeof conf.score !== 'number' || !Number.isFinite(conf.score)) {
-    return null;
+    return { ok: false, reason: 'confidence_score_type' };
   }
-  if (conf.score < 0 || conf.score > 1) return null;
+  if (conf.score < 0 || conf.score > 1) {
+    return { ok: false, reason: 'confidence_score_range' };
+  }
   const score = Math.round(conf.score * 100) / 100;
 
   // Enforce level <-> score consistency (still reflects input clarity only, NOT factual truth).
   const [bandMin, bandMax] = CONFIDENCE_BANDS[level as (typeof ALLOWED_CONFIDENCE)[number]];
-  if (score < bandMin || score > bandMax) return null;
+  if (score < bandMin || score > bandMax) {
+    return { ok: false, reason: 'confidence_band_mismatch' };
+  }
 
-  if (typeof conf.rationale !== 'string') return null;
+  if (typeof conf.rationale !== 'string') {
+    return { ok: false, reason: 'rationale_type' };
+  }
   const rationale = conf.rationale.trim();
-  if (rationale.length < 5 || rationale.length > 280) return null;
+  if (rationale.length < 5 || rationale.length > 280) {
+    return { ok: false, reason: 'rationale_len' };
+  }
 
   return {
-    structured_summary: summary,
-    key_insights: insights,
-    important_concepts: concepts,
-    suggested_category: category as (typeof ALLOWED_CATEGORIES)[number],
-    confidence_estimate: {
-      level: level as (typeof ALLOWED_CONFIDENCE)[number],
-      score,
-      rationale,
+    ok: true,
+    value: {
+      structured_summary: summary,
+      key_insights: insightsRes.value,
+      important_concepts: conceptsRes.value,
+      suggested_category: category as (typeof ALLOWED_CATEGORIES)[number],
+      confidence_estimate: {
+        level: level as (typeof ALLOWED_CONFIDENCE)[number],
+        score,
+        rationale,
+      },
     },
   };
 }
@@ -347,6 +383,100 @@ function logExtractionEvent(
   meta: Record<string, string | number | boolean | null | undefined>
 ): void {
   console.error(JSON.stringify({ fn: 'extract-knowledge', event, ...meta }));
+}
+
+function sanitizeDiagnosticString(raw: string, maxLen: number): string | undefined {
+  const cleaned = raw
+    .replace(/[\r\n\t\x00-\x1f\x7f]+/g, ' ')
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[REDACTED_KEY]')
+    .replace(/\bsk-[0-9A-Za-z_-]{12,}/g, '[REDACTED_KEY]')
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [REDACTED]')
+    .replace(
+      /([?&](?:key|api_key|apikey|token|access_token|secret|signature)=)[^&\s"'<>]+/gi,
+      '$1[REDACTED]'
+    )
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  if (!cleaned) return undefined;
+  return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 1)}…` : cleaned;
+}
+
+/**
+ * Safely extracts bounded, redacted diagnostic metadata from a non-2xx Gemini
+ * response for server-side logging ONLY. Never returns or logs raw response
+ * bodies, API keys, prompts, or user contribution content.
+ */
+async function readSafeUpstreamErrorMeta(
+  upstreamRes: Response,
+  signal: AbortSignal
+): Promise<{
+  upstreamErrorCode?: number;
+  upstreamErrorStatus?: string;
+  upstreamErrorMessage?: string;
+  googleRequestId?: string;
+  upstreamRetryAfter?: string;
+}> {
+  const meta: {
+    upstreamErrorCode?: number;
+    upstreamErrorStatus?: string;
+    upstreamErrorMessage?: string;
+    googleRequestId?: string;
+    upstreamRetryAfter?: string;
+  } = {};
+
+  const rawReqId = upstreamRes.headers.get('x-goog-request-id');
+  if (rawReqId) {
+    meta.googleRequestId = sanitizeDiagnosticString(rawReqId, 80);
+  }
+
+  const rawRetryAfter = upstreamRes.headers.get('retry-after');
+  if (rawRetryAfter) {
+    meta.upstreamRetryAfter = sanitizeDiagnosticString(rawRetryAfter, 40);
+  }
+
+  const contentLengthHeader = upstreamRes.headers.get('content-length');
+  const declaredLen = contentLengthHeader ? Number(contentLengthHeader) : NaN;
+  if (signal.aborted || (Number.isFinite(declaredLen) && declaredLen > MAX_ERROR_BODY_BYTES)) {
+    await upstreamRes.body?.cancel().catch(() => {});
+    return meta;
+  }
+
+  let errorText = '';
+  try {
+    // Bounded by MAX_ERROR_BODY_BYTES (4 KB) and the active AbortController signal.
+    errorText = await readTextWithLimit(upstreamRes.body, MAX_ERROR_BODY_BYTES);
+  } catch {
+    await upstreamRes.body?.cancel().catch(() => {});
+    return meta;
+  }
+
+  try {
+    const parsed = JSON.parse(errorText) as { error?: unknown } | null;
+    const errObj =
+      parsed && typeof parsed === 'object' && parsed.error && typeof parsed.error === 'object'
+        ? (parsed.error as { code?: unknown; status?: unknown; message?: unknown })
+        : null;
+
+    if (errObj) {
+      if (typeof errObj.code === 'number' && Number.isFinite(errObj.code)) {
+        meta.upstreamErrorCode = errObj.code;
+      }
+      if (
+        typeof errObj.status === 'string' &&
+        /^[A-Z0-9_]{2,40}$/.test(errObj.status.trim())
+      ) {
+        meta.upstreamErrorStatus = errObj.status.trim();
+      }
+      if (typeof errObj.message === 'string') {
+        meta.upstreamErrorMessage = sanitizeDiagnosticString(errObj.message, 200);
+      }
+    }
+  } catch {
+    // Non-JSON error body: omit body text completely; header metadata remains safe.
+  }
+
+  return meta;
 }
 
 /**
@@ -939,13 +1069,17 @@ Deno.serve(async (req: Request) => {
         remainingMs > TRANSIENT_RETRY_MIN_REMAINING_MS
       ) {
         const transientStatus = upstreamRes.status;
-        await upstreamRes.body?.cancel().catch(() => {});
+        const upstreamErrorMeta = await readSafeUpstreamErrorMeta(
+          upstreamRes,
+          controller.signal
+        );
         transientRetriesUsed += 1;
         logExtractionEvent('upstream_transient_retry', {
           contributionId,
           model: geminiModel,
           upstreamStatus: transientStatus,
           retryNumber: transientRetriesUsed,
+          ...upstreamErrorMeta,
         });
         try {
           await sleepWithAbort(TRANSIENT_RETRY_DELAY_MS, controller.signal);
@@ -971,7 +1105,10 @@ Deno.serve(async (req: Request) => {
 
       if (!upstreamRes.ok) {
         const upstreamStatus = upstreamRes.status;
-        await upstreamRes.body?.cancel().catch(() => {});
+        const upstreamErrorMeta = await readSafeUpstreamErrorMeta(
+          upstreamRes,
+          controller.signal
+        );
         const errorCode = `provider_http_${upstreamStatus}`;
         logExtractionEvent('upstream_http_error', {
           contributionId,
@@ -979,6 +1116,7 @@ Deno.serve(async (req: Request) => {
           upstreamStatus,
           errorCode,
           retries: transientRetriesUsed,
+          ...upstreamErrorMeta,
         });
         await failJob(errorCode);
         if (upstreamStatus === 503 || upstreamStatus === 500) {
@@ -1066,8 +1204,29 @@ Deno.serve(async (req: Request) => {
   }
 
   let modelText = '';
+  let finishReason: string | undefined;
+  let partsCount = 0;
   try {
-    const outer = JSON.parse(upstreamText);
+    const outer = JSON.parse(upstreamText) as {
+      candidates?: Array<{
+        finishReason?: unknown;
+        content?: { parts?: unknown };
+      }>;
+    } | null;
+    const firstCandidate =
+      outer && typeof outer === 'object' && Array.isArray(outer.candidates)
+        ? outer.candidates[0]
+        : null;
+    if (
+      firstCandidate &&
+      typeof firstCandidate.finishReason === 'string' &&
+      /^[A-Z0-9_]{2,40}$/.test(firstCandidate.finishReason.trim())
+    ) {
+      finishReason = firstCandidate.finishReason.trim();
+    }
+    if (firstCandidate?.content && Array.isArray(firstCandidate.content.parts)) {
+      partsCount = firstCandidate.content.parts.length;
+    }
     modelText = extractModelJsonText(outer);
   } catch {
     logExtractionEvent('invalid_provider_envelope', {
@@ -1087,11 +1246,17 @@ Deno.serve(async (req: Request) => {
   }
 
   let validated: ValidatedExtraction | null = null;
+  let validationReason = 'unknown';
   try {
     const parsedModelJson = JSON.parse(modelText);
-    validated = validateExtractionPayload(parsedModelJson);
+    const validationResult = validateExtractionPayload(parsedModelJson);
+    if (validationResult.ok) {
+      validated = validationResult.value;
+    } else {
+      validationReason = validationResult.reason;
+    }
   } catch {
-    validated = null;
+    validationReason = 'json_parse_error';
   }
 
   if (!validated) {
@@ -1100,6 +1265,10 @@ Deno.serve(async (req: Request) => {
       model: geminiModel,
       retries: transientRetriesUsed,
       hadModelText: modelText.length > 0,
+      modelTextLength: modelText.length,
+      partsCount,
+      finishReason,
+      validationReason,
     });
     await failJob('invalid_model_output');
     return jsonResponse(
