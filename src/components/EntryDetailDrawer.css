@@ -1,0 +1,292 @@
+/* ==========================================================================
+   KNOWSPHERE — Entry Detail Slide-Over Drawer
+   ========================================================================== */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background-color: rgba(6, 10, 12, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+  animation: drawerFadeIn 220ms var(--ease-organic);
+}
+
+.drawer {
+  width: min(100%, 33rem);
+  height: 100%;
+  background-color: var(--surface-elevated);
+  border-left: var(--border-hairline) solid var(--rule-strong);
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: drawerSlideIn 320ms var(--ease-organic);
+}
+
+.drawer__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--surface-elevated);
+  border-bottom: var(--border-hairline) solid var(--rule-subtle);
+}
+
+.drawer__badge {
+  font-size: 0.6rem;
+  color: var(--accent-primary-text);
+  padding: 0.24rem 0.52rem;
+  background-color: var(--accent-primary-soft);
+  border-radius: var(--radius-print);
+}
+
+.drawer__close {
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  background: transparent;
+  color: var(--ink-primary);
+  padding: 0.36rem 0.68rem;
+  font-size: 0.64rem;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-ink),
+    color var(--duration-fast) var(--ease-ink);
+}
+
+.drawer__close:hover {
+  background-color: var(--surface-inverse);
+  color: var(--ink-inverse);
+}
+
+.drawer__body {
+  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.drawer__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.64rem;
+  color: var(--ink-secondary);
+}
+
+.drawer__category {
+  padding: 0.24rem 0.55rem;
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  color: var(--ink-primary);
+}
+
+.drawer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.16;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.drawer__desc {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.66;
+  color: var(--ink-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.drawer__trace {
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--surface-canvas);
+  border: var(--border-hairline) solid var(--rule-subtle);
+  border-left: 2px solid var(--accent-primary);
+  border-radius: var(--radius-print);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.drawer__trace-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.drawer__trace-row dt {
+  font-size: 0.6rem;
+  color: var(--ink-secondary);
+}
+
+.drawer__trace-row dd {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.drawer__source-link {
+  color: var(--accent-primary-text);
+  font-weight: var(--weight-medium);
+}
+
+.drawer__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--rule-subtle);
+}
+
+.drawer__feedback-label {
+  font-size: var(--text-small);
+  color: var(--ink-secondary);
+}
+
+.drawer__feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Visually distinct AI slot (violet rule, never alters human text) */
+.drawer__ai-slot {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--accent-ai-soft);
+  border: var(--border-hairline) solid color-mix(in srgb, var(--accent-ai) 32%, transparent);
+  border-left: 2px solid var(--accent-ai);
+  border-radius: var(--radius-print);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.drawer__ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.drawer__ai-label {
+  font-size: 0.62rem;
+  color: var(--accent-ai-text);
+}
+
+.drawer__ai-model {
+  font-size: 0.56rem;
+  color: var(--ink-secondary);
+}
+
+.drawer__ai-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.drawer__ai-summary {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.58;
+  color: var(--ink-primary);
+}
+
+.drawer__ai-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.drawer__ai-concepts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.drawer__ai-chip {
+  padding: 0.2rem 0.48rem;
+  background-color: var(--surface-canvas);
+  border: var(--border-hairline) solid color-mix(in srgb, var(--accent-ai) 32%, transparent);
+  border-radius: var(--radius-print);
+  font-size: 0.58rem;
+  color: var(--accent-ai-text);
+}
+
+.drawer__ai-meta {
+  margin: 0;
+  font-size: 0.6rem;
+  color: var(--ink-secondary);
+}
+
+.drawer__ai-disclaimer {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.drawer__ai-error {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.52;
+  color: var(--accent-warm-text);
+}
+
+.drawer__ai-btn {
+  align-self: flex-start;
+}
+
+.drawer__ai-note {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.drawer__ai-link {
+  font-size: 0.66rem;
+  color: var(--accent-ai-text);
+  text-decoration: none;
+  font-weight: var(--weight-medium);
+}
+
+.drawer__ai-link:hover {
+  text-decoration: underline;
+}
+
+@keyframes drawerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}

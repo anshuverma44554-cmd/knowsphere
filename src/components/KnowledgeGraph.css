@@ -1,0 +1,257 @@
+/* ==========================================================================
+   KNOWSPHERE — Interactive Category-Grouped Knowledge Graph
+   ========================================================================== */
+
+.kg-shell {
+  background-color: var(--surface-elevated);
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+}
+
+.kg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 0.72rem var(--space-4);
+  background-color: var(--surface-canvas);
+  border-bottom: var(--border-hairline) solid var(--rule-subtle);
+}
+
+.kg-badge {
+  font-size: 0.61rem;
+  color: var(--accent-primary-text);
+}
+
+.kg-hint {
+  font-size: 0.6rem;
+  color: var(--ink-secondary);
+}
+
+.kg-canvas-wrap {
+  width: 100%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--accent-primary) 5%, var(--surface-elevated)) 0%,
+    var(--surface-elevated) 72%
+  );
+  overflow-x: auto;
+}
+
+.kg-svg {
+  width: 100%;
+  min-width: 540px;
+  height: auto;
+  display: block;
+}
+
+.kg-guide-ring {
+  fill: none;
+  stroke: var(--rule-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.kg-guide-ring--inner {
+  stroke-dasharray: 1 5;
+  opacity: 0.7;
+}
+
+.kg-guide-ring--outer {
+  opacity: 0.55;
+  animation: kgSlowRotate 64s linear infinite;
+  transform-origin: 460px 250px;
+}
+
+.kg-edge {
+  transition: opacity var(--duration-fast) var(--ease-ink), stroke var(--duration-fast) var(--ease-ink);
+}
+
+.kg-edge--hub {
+  stroke: var(--rule-strong);
+  stroke-width: 1.25;
+}
+
+.kg-edge-signal {
+  stroke: var(--accent-primary);
+  stroke-width: 1.4;
+  stroke-dasharray: 8 18;
+  stroke-opacity: 0.55;
+  animation: kgFlow 6s linear infinite;
+}
+
+.kg-edge--entry {
+  stroke: var(--accent-primary);
+  stroke-opacity: 0.45;
+  stroke-width: 1.25;
+}
+
+.kg-edge--entry.is-active {
+  stroke: var(--accent-ai);
+  stroke-opacity: 1;
+  stroke-width: 2.2;
+}
+
+.kg-edge.is-dimmed,
+.kg-edge-signal.is-dimmed,
+.kg-hub.is-dimmed,
+.kg-node.is-dimmed {
+  opacity: 0.2;
+}
+
+.kg-core__breath {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 1;
+  opacity: 0.28;
+  transform-origin: 460px 250px;
+  animation: kgBreath 4.2s var(--ease-organic) infinite;
+}
+
+.kg-core__outer {
+  fill: var(--surface-canvas);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+
+.kg-core__dot {
+  fill: var(--accent-primary);
+}
+
+.kg-core__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  fill: var(--ink-secondary);
+}
+
+.kg-hub {
+  cursor: default;
+  transition: opacity var(--duration-fast) var(--ease-ink);
+}
+
+.kg-hub__circle {
+  fill: var(--accent-primary-soft);
+  stroke: var(--accent-primary);
+  stroke-width: 1.4;
+}
+
+.kg-hub__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  fill: var(--ink-primary);
+}
+
+.kg-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--duration-fast) var(--ease-ink);
+}
+
+.kg-node__halo {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 1;
+  opacity: 0.3;
+  transition: opacity var(--duration-fast) var(--ease-ink), stroke var(--duration-fast) var(--ease-ink);
+}
+
+.kg-node__dot {
+  fill: var(--surface-elevated);
+  stroke: var(--accent-primary);
+  stroke-width: 2.2;
+  transition: fill var(--duration-fast) var(--ease-ink), stroke var(--duration-fast) var(--ease-ink);
+}
+
+.kg-node.is-active .kg-node__halo,
+.kg-node:focus-visible .kg-node__halo {
+  stroke: var(--accent-ai);
+  opacity: 0.9;
+}
+
+.kg-node.is-active .kg-node__dot,
+.kg-node:focus-visible .kg-node__dot {
+  fill: var(--accent-ai);
+  stroke: var(--ink-primary);
+}
+
+@keyframes kgSlowRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kgFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+@keyframes kgBreath {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kg-guide-ring--outer,
+  .kg-edge-signal,
+  .kg-core__breath {
+    animation: none;
+  }
+}
+
+.kg-node__label {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--ink-primary);
+  pointer-events: none;
+}
+
+.kg-readout {
+  min-height: 2.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  padding: 0.7rem var(--space-4);
+  background-color: var(--surface-canvas);
+  border-top: var(--border-hairline) solid var(--rule-subtle);
+  font-size: var(--text-small);
+}
+
+.kg-readout__cat {
+  font-size: 0.6rem;
+  color: var(--accent-primary-text);
+  padding: 0.18rem 0.45rem;
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+}
+
+.kg-readout__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  color: var(--ink-primary);
+}
+
+.kg-readout__meta {
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+}

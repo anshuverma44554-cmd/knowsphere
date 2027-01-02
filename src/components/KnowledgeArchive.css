@@ -1,0 +1,275 @@
+/* ==========================================================================
+   KNOWSPHERE — Explore Knowledge (Cards & Graph View)
+   ========================================================================== */
+
+.view-toggle {
+  display: inline-flex;
+  align-items: stretch;
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  background-color: var(--surface-recessed);
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.view-toggle__btn {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-ink),
+    color var(--duration-fast) var(--ease-ink);
+}
+
+.view-toggle__btn:hover {
+  color: var(--ink-primary);
+  background-color: var(--surface-elevated);
+}
+
+.view-toggle__btn.is-active {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+}
+
+.explore-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.explore-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.explore-input {
+  width: 100%;
+  padding: 0.74rem 0.92rem;
+  background-color: var(--surface-elevated);
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  box-shadow: var(--shadow-subtle);
+  transition: border-color var(--duration-fast) var(--ease-ink);
+}
+
+.explore-search .explore-input {
+  padding-right: 2.3rem;
+}
+
+.explore-input::placeholder {
+  color: var(--ink-secondary);
+  opacity: 0.78;
+}
+
+.explore-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-primary-soft);
+}
+
+.explore-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.explore-search__clear {
+  position: absolute;
+  right: 0.55rem;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.explore-search__clear:hover {
+  color: var(--ink-primary);
+  background-color: var(--surface-canvas);
+}
+
+.explore-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.explore-sort__label {
+  font-size: 0.64rem;
+  color: var(--ink-secondary);
+}
+
+.explore-select {
+  width: auto;
+  min-width: 8.75rem;
+}
+
+/* Wrapping category filter pills — clean on mobile without OS scrollbar */
+.explore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: var(--space-4);
+}
+
+.explore-chip {
+  padding: 0.42rem 0.8rem;
+  border: var(--border-hairline) solid var(--rule-strong);
+  border-radius: var(--radius-print);
+  background-color: var(--surface-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-ink),
+    border-color var(--duration-fast) var(--ease-ink),
+    color var(--duration-fast) var(--ease-ink);
+}
+
+.explore-chip:hover:not(:disabled):not(.is-active) {
+  color: var(--ink-primary);
+  border-color: var(--accent-primary);
+}
+
+.explore-chip.is-active {
+  background-color: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--ink-inverse);
+}
+
+.explore-chip.is-active:hover:not(:disabled) {
+  background-color: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--ink-inverse);
+  opacity: 0.9;
+}
+
+.explore-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.explore-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-5);
+  font-size: 0.65rem;
+  color: var(--ink-secondary);
+}
+
+.explore-status__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.explore-text-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-primary-text);
+  font-size: 0.65rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.explore-text-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.explore-alert {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent-warm-text);
+  background-color: var(--surface-elevated);
+  color: var(--ink-primary);
+  font-size: var(--text-small);
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.explore-empty {
+  padding: clamp(2rem, 4.5vw, 3rem) var(--space-5);
+  background-color: var(--surface-elevated);
+  border: var(--border-hairline) solid var(--rule-subtle);
+  border-radius: var(--radius-print);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.explore-empty__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-primary);
+}
+
+.explore-empty__copy {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 860px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .explore-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .explore-sort {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .explore-select {
+    flex: 1;
+  }
+
+  .explore-chip {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.76rem;
+  }
+}

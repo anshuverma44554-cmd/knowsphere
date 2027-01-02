@@ -1,0 +1,224 @@
+/* ==========================================================================
+   KNOWSPHERE — Architectural Portal Cinematic Entry Overlay
+   Opens in deep obsidian-slate, morphs spatial network -> portal arches,
+   passes straight through, and reveals the active Light / Dark theme cleanly.
+   ========================================================================== */
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #0e161a;
+  color: #f5f2eb;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 920ms var(--ease-organic);
+}
+
+.intro-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-overlay.is-repeat {
+  transition-duration: 620ms;
+}
+
+.intro-overlay.is-reduced {
+  transition-duration: 360ms;
+}
+
+.intro-overlay__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.intro-overlay__canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Soft edge framing vignette for cinematic depth */
+.intro-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 38%,
+    rgba(6, 10, 13, 0.6) 100%
+  );
+  z-index: 1;
+}
+
+.intro-overlay__chrome {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1rem, 2.8vw, 2rem) clamp(1.25rem, 3.6vw, 3.5rem);
+  color: rgba(245, 242, 235, 0.56);
+}
+
+.intro-overlay__coord {
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+}
+
+.intro-overlay__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--gutter);
+  text-align: center;
+  pointer-events: none;
+}
+
+.intro-overlay__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: 44rem;
+  opacity: 0;
+  will-change: transform, opacity;
+  padding: 1.5rem 2rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(14, 22, 26, 0.64) 0%,
+    rgba(14, 22, 26, 0.2) 56%,
+    transparent 76%
+  );
+}
+
+.intro-overlay__identity.is-static {
+  opacity: 1;
+}
+
+.intro-overlay__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.8vw, 4.5rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  line-height: 1.05;
+  color: #f5f2eb;
+  text-shadow: 0 2px 32px rgba(6, 10, 13, 0.55);
+}
+
+.intro-overlay__rule {
+  display: block;
+  width: clamp(4.5rem, 12vw, 8rem);
+  height: 1px;
+  background-color: rgba(245, 242, 235, 0.55);
+  transform-origin: center;
+  transform: scaleX(0);
+}
+
+.intro-overlay__identity.is-static .intro-overlay__rule {
+  transform: scaleX(1);
+}
+
+.intro-overlay__subtitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.1vw, 1.52rem);
+  line-height: 1.28;
+  letter-spacing: 0.015em;
+  color: rgba(245, 242, 235, 0.92);
+  text-shadow: 0 1px 20px rgba(6, 10, 13, 0.5);
+  opacity: 0;
+}
+
+.intro-overlay__identity.is-static .intro-overlay__subtitle {
+  opacity: 1;
+}
+
+.intro-overlay__footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: clamp(1rem, 2.8vw, 2rem) clamp(1.25rem, 3.6vw, 3.5rem);
+}
+
+.intro-overlay__progress {
+  position: relative;
+  flex: 1;
+  max-width: 12rem;
+  height: 1px;
+  background-color: rgba(245, 242, 235, 0.16);
+  overflow: hidden;
+}
+
+.intro-overlay__progress-fill {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(245, 242, 235, 0.78);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.intro-overlay.is-reduced .intro-overlay__progress {
+  opacity: 0;
+}
+
+.intro-overlay__skip {
+  border: 1px solid rgba(245, 242, 235, 0.34);
+  border-radius: var(--radius-print);
+  background-color: rgba(14, 22, 26, 0.58);
+  color: #f5f2eb;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color var(--duration-fast) var(--ease-ink),
+    color var(--duration-fast) var(--ease-ink),
+    border-color var(--duration-fast) var(--ease-ink);
+}
+
+.intro-overlay__skip:hover {
+  background-color: #f5f2eb;
+  color: #0e161a;
+  border-color: #f5f2eb;
+}
+
+@media (max-width: 640px) {
+  .intro-overlay__identity {
+    padding: 1rem 0.75rem;
+  }
+
+  .intro-overlay__title {
+    font-size: clamp(1.45rem, 7.2vw, 2.3rem);
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+  }
+
+  .intro-overlay__subtitle {
+    font-size: 1rem;
+  }
+
+  .intro-overlay__progress {
+    max-width: 7rem;
+  }
+}

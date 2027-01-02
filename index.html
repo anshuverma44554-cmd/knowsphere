@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="KNOWSPHERE — The Living Intelligence Network. Contribute traceable knowledge, explore interconnected ideas, and evaluate shared insights."
+    />
+    <meta
+      name="theme-color"
+      content="#F0F2EF"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0D1114"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>KNOWSPHERE — The Living Intelligence Network</title>
+
+    <!-- Expressive editorial typography pairing (with local system fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Pre-hydration theme resolver to eliminate Light/Dark flash -->
+    <script>
+      (function () {
+        var STORAGE_KEY = 'knowsphere-theme-mode';
+        var mode = 'auto';
+        try {
+          var saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+            mode = saved;
+          }
+        } catch (err) {
+          mode = 'auto';
+        }
+        var prefersDark =
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved =
+          mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+        var root = document.documentElement;
+        root.dataset.themeMode = mode;
+        root.dataset.theme = resolved;
+        root.style.colorScheme = resolved;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

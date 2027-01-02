@@ -1,0 +1,187 @@
+/* ==========================================================================
+   KNOWSPHERE — The Living Intelligence Network
+   Design System: Creative-Futuristic Editorial
+   Dark: Deep Charcoal · Electric Teal · Restrained Violet
+   Light: Architectural Alabaster · Deep Charcoal Ink · Deep Teal · Muted Violet
+   ========================================================================== */
+
+:root {
+  /* Core Brand Swatches */
+  --brand-charcoal-deep: #0d1114;
+  --brand-charcoal: #13191d;
+  --brand-charcoal-elevated: #192126;
+  --brand-charcoal-recessed: #090c0e;
+
+  --brand-alabaster: #f0f2ef;
+  --brand-alabaster-secondary: #e6eae5;
+  --brand-paper: #f8f9f7;
+  --brand-stone-recessed: #dce1db;
+
+  --brand-teal: #20c9ba;
+  --brand-teal-deep: #0b7d73;
+  --brand-violet: #9c8bff;
+  --brand-violet-deep: #5a49b8;
+  --brand-coral: #e86b5f;
+  --brand-coral-deep: #b83d32;
+
+  /* Typography */
+  --font-display: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(2.2rem, 4.6vw, 4.25rem);
+  --text-headline: clamp(1.7rem, 3.1vw, 2.7rem);
+  --text-title: clamp(1.18rem, 1.7vw, 1.48rem);
+  --text-lead: clamp(1rem, 1.25vw, 1.14rem);
+  --text-body: 0.96875rem;
+  --text-small: 0.875rem;
+  --text-mono: 0.72rem;
+
+  /* Line Heights & Tracking */
+  --leading-display: 1.02;
+  --leading-tight: 1.12;
+  --leading-snug: 1.28;
+  --leading-body: 1.62;
+  --tracking-display: -0.035em;
+  --tracking-tight: -0.02em;
+  --tracking-mono: 0.1em;
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.75rem;
+  --space-8: 4rem;
+  --space-9: 5.5rem;
+
+  --gutter: clamp(1.25rem, 3.8vw, 3.5rem);
+  --container-max: 86rem;
+  --measure-prose: 58ch;
+
+  /* Radii & Rules */
+  --radius-none: 0px;
+  --radius-print: 2px;
+  --radius-soft: 4px;
+  --radius-tag: 999px;
+  --border-hairline: 1px;
+
+  /* Motion */
+  --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-slow: 640ms;
+
+  /* Layers */
+  --z-base: 0;
+  --z-content: 10;
+  --z-header: 40;
+  --z-drawer: 70;
+  --z-texture: 80;
+  --z-skip: 100;
+
+  --grain-opacity: 0.04;
+}
+
+/* ==========================================================================
+   Light Theme — Refined Architectural Alabaster · Deep Charcoal · Teal · Violet
+   ========================================================================== */
+:root,
+:root[data-theme='light'] {
+  --surface-canvas: var(--brand-alabaster);
+  --surface-secondary: var(--brand-alabaster-secondary);
+  --surface-elevated: var(--brand-paper);
+  --surface-recessed: var(--brand-stone-recessed);
+  --surface-inverse: #141a1d;
+
+  --ink-primary: #141a1d;
+  --ink-secondary: #4a555a;
+  --ink-inverse: #f4f6f3;
+
+  --rule-subtle: rgba(20, 26, 29, 0.12);
+  --rule-strong: rgba(20, 26, 29, 0.26);
+
+  --accent-primary: var(--brand-teal-deep);
+  --accent-primary-ink: #f6fbfa;
+  --accent-primary-text: var(--brand-teal-deep);
+  --accent-primary-soft: rgba(11, 125, 115, 0.1);
+
+  --accent-ai: var(--brand-violet-deep);
+  --accent-ai-ink: #f7f6fc;
+  --accent-ai-text: var(--brand-violet-deep);
+  --accent-ai-soft: rgba(90, 73, 184, 0.1);
+
+  --accent-warm: var(--brand-coral);
+  --accent-warm-ink: #141a1d;
+  --accent-warm-text: var(--brand-coral-deep);
+
+  --grid-line: rgba(20, 26, 29, 0.045);
+
+  --shadow-subtle:
+    0 1px 2px rgba(20, 26, 29, 0.05),
+    0 8px 22px rgba(20, 26, 29, 0.05);
+  --shadow-elevated:
+    0 4px 12px rgba(20, 26, 29, 0.07),
+    0 24px 52px rgba(20, 26, 29, 0.1);
+
+  --focus-ring: var(--brand-teal-deep);
+  --selection-bg: var(--brand-teal);
+  --selection-ink: #0d1114;
+
+  --grain-opacity: 0.038;
+}
+
+/* ==========================================================================
+   Dark Theme — Deep Charcoal Spatial Studio · Electric Teal · Restrained Violet
+   ========================================================================== */
+:root[data-theme='dark'] {
+  --surface-canvas: var(--brand-charcoal-deep);
+  --surface-secondary: var(--brand-charcoal);
+  --surface-elevated: var(--brand-charcoal-elevated);
+  --surface-recessed: var(--brand-charcoal-recessed);
+  --surface-inverse: #eef2f1;
+
+  --ink-primary: #eef2f3;
+  --ink-secondary: #9aa7ad;
+  --ink-inverse: #0d1114;
+
+  --rule-subtle: rgba(238, 242, 243, 0.11);
+  --rule-strong: rgba(238, 242, 243, 0.25);
+
+  --accent-primary: var(--brand-teal);
+  --accent-primary-ink: #081715;
+  --accent-primary-text: var(--brand-teal);
+  --accent-primary-soft: rgba(32, 201, 186, 0.12);
+
+  --accent-ai: var(--brand-violet);
+  --accent-ai-ink: #110d24;
+  --accent-ai-text: var(--brand-violet);
+  --accent-ai-soft: rgba(156, 139, 255, 0.12);
+
+  --accent-warm: var(--brand-coral);
+  --accent-warm-ink: #0d1114;
+  --accent-warm-text: var(--brand-coral);
+
+  --grid-line: rgba(238, 242, 243, 0.042);
+
+  --shadow-subtle: 0 4px 18px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 22px 54px rgba(0, 0, 0, 0.48);
+
+  --focus-ring: var(--brand-teal);
+  --selection-bg: var(--brand-teal);
+  --selection-ink: #081715;
+
+  --grain-opacity: 0.032;
+}
